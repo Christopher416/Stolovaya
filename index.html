@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Кафе Столовая — Уфа, ул. Космонавтов, 7</title>
+  <link rel="icon" type="image/jpeg" href="assets/logo.jpg" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Lobster&display=swap" rel="stylesheet" />
+  <style>
+    :root,
+    [data-theme='dark'] {
+      --bg-page: #181311;
+      --bg-gradient: radial-gradient(ellipse 80% 45% at 15% 18%, rgba(24, 95, 99, 0.11), transparent 65%),
+                     radial-gradient(ellipse 75% 40% at 85% 52%, rgba(226, 164, 96, 0.08), transparent 65%),
+                     linear-gradient(180deg, #171311 0%, #221B17 38%, #1A1513 72%, #151110 100%);
+      --bg-header: rgba(23, 19, 17, 0.78);
+      --bg-card: #342923;
+      --bg-elevated: #43352D;
+      --bg-footer: #14100E;
+      --border-soft: #59473D;
+      --border-subtle: rgba(89, 71, 61, 0.55);
+      --text-main: #F8F2EB;
+      --text-muted: #D2C3B6;
+      --text-nav: #E2D5C9;
+      --text-footer: #C8B8AA;
+      --text-placeholder: #BDA998;
+      --text-faint: rgba(210, 195, 182, 0.42);
+      --accent-price: #E5A965;
+      --accent-teal: #348E92;
+      --btn-active-bg: #F3E6D8;
+      --btn-active-text: #1A1310;
+      --btn-primary-bg: #E2A460;
+      --btn-primary-hover: #EEB575;
+      --btn-primary-text: #1A1310;
+      --avatar-bg: rgba(243, 230, 216, 0.14);
+      --avatar-text: #F3E6D8;
+      --card-blur: 0px;
+      --shadow-card: 0 14px 32px -12px rgba(0, 0, 0, 0.55);
+      --zoom-bg: rgba(34, 27, 23, 0.78);
+      --zoom-text: #F8F2EB;
+      --zoom-border: rgba(120, 96, 82, 0.65);
+    }
+
+    [data-theme='light'] {
+      --bg-page: #E7DACB;
+      --bg-gradient: radial-gradient(ellipse 85% 48% at 12% 14%, rgba(26, 110, 115, 0.11), transparent 62%),
+                     radial-gradient(ellipse 80% 45% at 88% 55%, rgba(178, 118, 58, 0.16), transparent 62%),
+                     linear-gradient(180deg, #ECE0D3 0%, #DFCEBC 50%, #E9DDD0 100%);
+      --bg-header: rgba(236, 224, 211, 0.76);
+      --bg-card: rgba(255, 250, 244, 0.62);
+      --bg-elevated: rgba(246, 236, 224, 0.74);
+      --bg-footer: #D8C6B3;
+      --border-soft: rgba(255, 255, 255, 0.74);
+      --border-subtle: rgba(170, 146, 124, 0.55);
+      --text-main: #241A15;
+      --text-muted: #514036;
+      --text-nav: #241A15;
+      --text-footer: #33261E;
+      --text-placeholder: #5C493D;
+      --text-faint: rgba(81, 64, 54, 0.35);
+      --accent-price: #A86424;
+      --accent-teal: #1D7378;
+      --btn-active-bg: #2A1E18;
+      --btn-active-text: #FFFDF9;
+      --btn-primary-bg: #2A1E18;
+      --btn-primary-hover: #3E2D24;
+      --btn-primary-text: #FFFDF9;
+      --avatar-bg: rgba(42, 30, 24, 0.11);
+      --avatar-text: #2A1E18;
+      --card-blur: 14px;
+      --shadow-card: 0 12px 30px -14px rgba(56, 38, 24, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+      --zoom-bg: rgba(255, 250, 244, 0.76);
+      --zoom-text: #241A15;
+      --zoom-border: rgba(186, 165, 144, 0.8);
+    }
+
+    body {
+      background-color: var(--bg-page);
+      background-image: var(--bg-gradient);
+      background-attachment: fixed;
+      color: var(--text-main);
+      font-family: 'Golos Text', 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .theme-header {
+      background-color: var(--bg-header);
+      border-color: var(--border-subtle);
+    }
+    .theme-card {
+      background-color: var(--bg-card);
+      backdrop-filter: blur(var(--card-blur));
+      -webkit-backdrop-filter: blur(var(--card-blur));
+      border-color: var(--border-soft);
+      box-shadow: var(--shadow-card);
+    }
+    .theme-elevated {
+      background-color: var(--bg-elevated);
+      backdrop-filter: blur(var(--card-blur));
+      -webkit-backdrop-filter: blur(var(--card-blur));
+      border-color: var(--border-soft);
+    }
+    .text-nav { color: var(--text-nav); }
+    .text-footer { color: var(--text-footer); }
+    .date-input-styled::placeholder {
+      color: var(--text-placeholder);
+      opacity: 1;
+    }
+    .map-zoom-btn {
+      background-color: var(--zoom-bg);
+      color: var(--zoom-text);
+      border: 1px solid var(--zoom-border);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .map-zoom-btn:hover {
+      opacity: 0.92;
+    }
+    .theme-footer {
+      background-color: var(--bg-footer);
+      border-color: var(--border-subtle);
+    }
+    .theme-divider {
+      border-color: var(--border-subtle);
+    }
+    .text-main { color: var(--text-main); }
+    .text-muted { color: var(--text-muted); }
+    .text-price { color: var(--accent-price); }
+    .text-teal-accent { color: var(--accent-teal); }
+    .bg-teal-bar { background-color: var(--accent-teal); }
+
+    .btn-active {
+      background-color: var(--btn-active-bg);
+      color: var(--btn-active-text);
+      border-color: var(--btn-active-bg);
+    }
+    .btn-inactive {
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      border-color: var(--border-soft);
+    }
+    .btn-inactive:hover {
+      border-color: var(--accent-price);
+    }
+    .btn-elevated-inactive {
+      background-color: var(--bg-elevated);
+      color: var(--text-main);
+      border-color: var(--border-soft);
+    }
+    .btn-elevated-inactive:hover {
+      border-color: var(--accent-price);
+    }
+    .btn-primary {
+      background-color: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+    }
+    .btn-primary:hover {
+      background-color: var(--btn-primary-hover);
+    }
+
+    .brand-script {
+      font-family: 'Lobster', cursive;
+      color: #FFFFFF;
+      text-shadow:
+        -1px -1px 0 #16868E,
+         1px -1px 0 #16868E,
+        -1px  1px 0 #16868E,
+         1px  1px 0 #16868E,
+         0px  2px 5px rgba(0, 0, 0, 0.35);
+    }
+    [data-theme='light'] .brand-script {
+      color: #167F87;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    .hero-overlay {
+      background: linear-gradient(
+        90deg,
+        rgba(24, 19, 17, 0.86) 0%,
+        rgba(24, 19, 17, 0.56) 48%,
+        rgba(24, 19, 17, 0.18) 100%
+      );
+    }
+    @media (max-width: 768px) {
+      .hero-overlay {
+        background: linear-gradient(
+          180deg,
+          rgba(24, 19, 17, 0.72) 0%,
+          rgba(24, 19, 17, 0.54) 55%,
+          rgba(24, 19, 17, 0.88) 100%
+        );
+      }
+    }
+
+    .card-hover {
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent-price);
+    }
+
+    input[type='range'].smooth-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 9999px;
+      background: var(--border-soft);
+      outline: none;
+    }
+    input[type='range'].smooth-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--btn-active-bg);
+      border: 3px solid var(--accent-price);
+      cursor: pointer;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+      transition: transform 0.15s ease;
+    }
+    input[type='range'].smooth-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.1);
+    }
+    input[type='range'].smooth-slider::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--btn-active-bg);
+      border: 3px solid var(--accent-price);
+      cursor: pointer;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+      transition: transform 0.15s ease;
+    }
+
+    .leaflet-container {
+      background: var(--bg-card);
+      font-family: 'Golos Text', sans-serif;
+    }
+    .leaflet-popup-content-wrapper {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+    }
+    .leaflet-popup-tip {
+      background: var(--bg-card);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="antialiased pb-20 md:pb-0">
+
+  <!-- Sticky Navigation -->
+  <header class="theme-header sticky top-0 z-40 backdrop-blur-md border-b">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3">
+      <a href="#hero" class="flex flex-col leading-none shrink-0">
+        <span class="text-[10px] sm:text-[11px] font-bold tracking-[0.26em] text-[#D93838] uppercase pl-1 mb-0.5">КАФЕ</span>
+        <span class="brand-script text-2xl sm:text-[28px] tracking-wide leading-none">Столовая</span>
+      </a>
+
+      <nav class="hidden lg:flex items-center gap-7 text-sm font-semibold text-nav">
+        <a href="#about" class="hover:text-main transition">О нас</a>
+        <a href="#menu" class="hover:text-main transition">Меню</a>
+        <a href="#events" class="hover:text-main transition">Мероприятия</a>
+        <a href="#reviews" class="hover:text-main transition">Отзывы</a>
+        <a href="#location" class="hover:text-main transition">Как найти</a>
+      </nav>
+
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <!-- Theme Switcher: Dark / Light (icon-only) -->
+        <div class="theme-elevated inline-flex items-center p-1 rounded-xl border">
+          <button id="theme-dark-btn" type="button" title="Тёмная тема" aria-label="Тёмная тема" class="p-2 rounded-lg transition inline-flex items-center justify-center btn-active">
+            <i data-lucide="moon" class="w-4 h-4"></i>
+          </button>
+          <button id="theme-light-btn" type="button" title="Светлая тема" aria-label="Светлая тема" class="p-2 rounded-lg transition inline-flex items-center justify-center text-muted hover:text-main">
+            <i data-lucide="sun" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Circular Emblem Avatar WITHOUT border ring -->
+        <a href="#hero" title="Кафе Столовая — Космонавтов, 7" class="block w-10 h-10 sm:w-11 sm:h-11 rounded-full overflow-hidden shadow-md hover:scale-105 transition shrink-0">
+          <img
+            src="assets/logo.jpg"
+            alt="Эмблема Кафе Столовая"
+            class="w-full h-full object-cover"
+          />
+        </a>
+
+        <button id="mobile-menu-btn" type="button" aria-label="Открыть меню навигации" class="lg:hidden p-2 rounded-xl theme-card border text-main">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobile-nav" class="hidden lg:hidden theme-card border-t px-4 py-3 space-y-1">
+      <a href="#about" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-main hover:opacity-80">О нас</a>
+      <a href="#menu" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-main hover:opacity-80">Меню</a>
+      <a href="#events" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-main hover:opacity-80">Мероприятия</a>
+      <a href="#reviews" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-main hover:opacity-80">Отзывы</a>
+      <a href="#location" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-main hover:opacity-80">Как найти</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. HERO BANNER -->
+    <section id="hero" class="relative min-h-[500px] sm:min-h-[560px] lg:min-h-[620px] flex items-center overflow-hidden border-b theme-divider">
+      <img
+        src="assets/hero.jpg"
+        alt="Домашняя кухня в Кафе Столовая на Космонавтов, 7"
+        class="absolute inset-0 w-full h-full object-cover object-center brightness-105"
+      />
+      <div class="absolute inset-0 hero-overlay"></div>
+
+      <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-24 lg:py-28 w-full">
+        <div class="max-w-2xl">
+          <h1 class="text-3xl sm:text-5xl lg:text-[52px] font-bold leading-[1.2] tracking-normal text-[#F8F2EB] mb-5">
+            Домашняя кухня в Черниковке — обеды и мероприятия до 50 мест
+          </h1>
+
+          <p class="text-base sm:text-xl text-[#F8F2EB]/90 leading-relaxed max-w-xl font-normal">
+            Готовим свежие супы, горячее, салаты и румяную выпечку каждый день.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. SECOND BANNER (Centered zoomed banquet table photo without left floor + info on right) -->
+    <section id="about" class="py-14 sm:py-20 border-b theme-divider">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="theme-card rounded-3xl border overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+          <div class="lg:col-span-6 relative min-h-[280px] sm:min-h-[380px] theme-elevated">
+            <img
+              src="assets/table.jpg"
+              alt="Накрытый стол в Кафе Столовая на Космонавтов, 7"
+              class="w-full h-full object-cover object-center"
+            />
+          </div>
+
+          <div class="lg:col-span-6 p-6 sm:p-10 lg:p-12 flex flex-col justify-center">
+            <div class="w-12 h-1 rounded-full bg-teal-bar mb-5"></div>
+            <h2 class="text-2xl sm:text-3xl font-bold text-main leading-snug mb-3">
+              Уютная столовая рядом с 3-м корпусом УГНТУ
+            </h2>
+            <p class="text-sm sm:text-base text-muted leading-relaxed mb-7">
+              Просторный зал, свежая домашняя кухня и внимательный персонал. Удобно зайти на обед в перерыве или собрать близких за накрытым столом.
+            </p>
+
+            <div class="space-y-4">
+              <div class="flex items-start gap-3.5 pb-3.5 border-b theme-divider">
+                <i data-lucide="clock" class="w-5 h-5 text-teal-accent shrink-0 mt-0.5"></i>
+                <div>
+                  <div class="text-sm font-semibold text-main">Ежедневно с 09:00 до 22:00</div>
+                  <div class="text-xs text-muted mt-0.5">Работаем каждый день без перерывов и выходных</div>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-3.5 pb-3.5 border-b theme-divider">
+                <i data-lucide="wallet" class="w-5 h-5 text-teal-accent shrink-0 mt-0.5"></i>
+                <div>
+                  <div class="text-sm font-semibold text-main">Средний чек 250 ₽ · Комбо-обеды от 310 ₽</div>
+                  <div class="text-xs text-muted mt-0.5">Оплата картой, по QR-коду (СБП) и наличными</div>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-3.5 pb-3.5 border-b theme-divider">
+                <i data-lucide="users" class="w-5 h-5 text-teal-accent shrink-0 mt-0.5"></i>
+                <div>
+                  <div class="text-sm font-semibold text-main">Зал до 50 мест</div>
+                  <div class="text-xs text-muted mt-0.5">Юбилеи, свадьбы, корпоративы и поминальные обеды</div>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-3.5">
+                <i data-lucide="map-pin" class="w-5 h-5 text-teal-accent shrink-0 mt-0.5"></i>
+                <div>
+                  <div class="text-sm font-semibold text-main">Уфа, ул. Космонавтов, 7 (цокольный этаж)</div>
+                  <div class="text-xs text-muted mt-0.5">Бесплатный Wi-Fi, пандус, еда и кофе с собой</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. FULL REAL MENU FROM YANDEX EDA (All 12 categories incl. Комбо, real photos & prices) -->
+    <section id="menu" class="py-14 sm:py-20 border-b theme-divider">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-7">
+          <div>
+            <div class="w-10 h-1 rounded-full bg-teal-bar mb-4"></div>
+            <h2 class="text-3xl sm:text-4xl font-bold text-main leading-tight">Меню</h2>
+            <p class="text-sm sm:text-base text-muted mt-2">
+              Соберите обед для себя или коллег
+            </p>
+          </div>
+          <div class="w-full md:w-72">
+            <div class="relative">
+              <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <input
+                id="menu-search"
+                type="text"
+                placeholder="Поиск по меню..."
+                class="theme-card w-full pl-10 pr-4 py-2.5 rounded-xl border focus:outline-none text-sm text-main"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Category Filter Chips (Комбо first!) -->
+        <div id="category-tabs" class="flex flex-wrap items-center gap-2 mb-7">
+          <!-- Rendered by JS -->
+        </div>
+
+        <!-- Menu Grid -->
+        <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 items-start">
+          <!-- Rendered by JS -->
+        </div>
+
+        <!-- Show More Button (when viewing 'all') -->
+        <div id="show-more-wrap" class="hidden mt-8 text-center">
+          <button id="show-more-btn" type="button" class="btn-inactive px-6 py-3 rounded-xl border text-sm font-semibold transition">
+            Показать ещё
+          </button>
+        </div>
+
+        <!-- Empty Search State -->
+        <div id="menu-empty" class="hidden text-center py-12 theme-card rounded-2xl border">
+          <i data-lucide="search-x" class="w-8 h-8 text-muted mx-auto mb-2"></i>
+          <p class="text-main font-medium">По вашему запросу блюда не найдены</p>
+          <button id="reset-filter-btn" type="button" class="mt-3 text-sm text-price font-medium hover:underline">Сбросить фильтры</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. EVENTS SECTION (Vertically centered, compact collapsible calendar + estimated cost) -->
+    <section id="events" class="py-14 sm:py-20 border-b theme-divider">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+          <div class="lg:col-span-6 space-y-6">
+            <div>
+              <div class="w-10 h-1 rounded-full bg-teal-bar mb-4"></div>
+              <h2 class="text-3xl sm:text-4xl font-bold text-main leading-tight">
+                Мероприятия до 50 гостей
+              </h2>
+              <p class="text-sm sm:text-base text-muted leading-relaxed mt-3">
+                Проводим юбилеи, свадьбы, корпоративы и поминальные обеды в уютном зале. Составим меню под ваш бюджет, накроем стол вовремя и обеспечим внимательное обслуживание.
+              </p>
+            </div>
+
+            <div class="theme-card rounded-2xl overflow-hidden border aspect-[16/11]">
+              <img
+                src="https://avatars.mds.yandex.net/get-altay/17773264/2a0000019bfad7da516dceaddf99697db7ed/XXXL"
+                alt="Зал для мероприятий с чёрными столами и молочными стульями"
+                class="w-full h-full object-cover"
+              />
+            </div>
+          </div>
+
+          <div class="lg:col-span-6">
+            <div class="theme-card rounded-2xl border p-6 sm:p-8">
+              <h3 class="text-2xl font-bold text-main mb-6">Быстрый расчёт мероприятия</h3>
+
+              <div class="space-y-5">
+                <!-- Event Type -->
+                <div>
+                  <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-2.5">Формат</label>
+                  <div id="event-type-group" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <button type="button" data-event-type="Юбилей" class="event-type-btn px-3 py-2.5 rounded-xl text-sm font-semibold border transition btn-active">Юбилей</button>
+                    <button type="button" data-event-type="Свадьба" class="event-type-btn px-3 py-2.5 rounded-xl text-sm font-medium border transition btn-elevated-inactive">Свадьба</button>
+                    <button type="button" data-event-type="Корпоратив" class="event-type-btn px-3 py-2.5 rounded-xl text-sm font-medium border transition btn-elevated-inactive">Корпоратив</button>
+                    <button type="button" data-event-type="Поминки" class="event-type-btn px-3 py-2.5 rounded-xl text-sm font-medium border transition btn-elevated-inactive">Поминки</button>
+                  </div>
+                </div>
+
+                <!-- Smooth Guests Slider (5 to 50, step 1) -->
+                <div>
+                  <div class="flex items-center justify-between mb-3">
+                    <label for="event-guests" class="text-xs font-semibold uppercase tracking-wider text-muted">Количество гостей</label>
+                    <span id="event-guests-val" class="text-base font-bold text-price">20 человек</span>
+                  </div>
+                  <input
+                    id="event-guests"
+                    type="range"
+                    min="5"
+                    max="50"
+                    step="1"
+                    value="20"
+                    class="smooth-slider"
+                  />
+                  <div class="flex justify-between text-xs text-muted mt-2">
+                    <span>5 чел.</span>
+                    <span>25 чел.</span>
+                    <span>50 чел.</span>
+                  </div>
+                </div>
+
+                <!-- Manual Date Input (ДД.ММ.ГГГГ) + Collapsible Custom Calendar -->
+                <div class="relative">
+                  <div class="flex items-center gap-2">
+                    <input
+                      id="event-date-input"
+                      type="text"
+                      inputmode="numeric"
+                      maxlength="10"
+                      placeholder="ДД.ММ.ГГГГ"
+                      aria-label="Дата мероприятия"
+                      class="theme-elevated date-input-styled flex-1 min-w-0 px-4 py-3 rounded-xl border text-sm font-medium text-main focus:outline-none"
+                    />
+                    <button
+                      id="cal-toggle-btn"
+                      type="button"
+                      title="Выбрать дату в календаре"
+                      aria-label="Выбрать дату в календаре"
+                      class="theme-elevated w-[46px] h-[46px] rounded-xl border text-main hover:opacity-85 transition inline-flex items-center justify-center shrink-0"
+                    >
+                      <i data-lucide="calendar" class="w-5 h-5 text-price"></i>
+                    </button>
+                  </div>
+
+                  <!-- Collapsible Calendar Dropdown -->
+                  <div id="cal-dropdown" class="hidden mt-2.5 theme-elevated rounded-2xl border p-4 shadow-xl">
+                    <div class="flex items-center justify-between mb-3">
+                      <button id="cal-prev-btn" type="button" aria-label="Предыдущий месяц" class="w-8 h-8 rounded-lg theme-card border flex items-center justify-center text-main transition hover:opacity-80">
+                        <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                      </button>
+                      <div id="cal-month-label" class="text-sm font-semibold text-main capitalize"></div>
+                      <button id="cal-next-btn" type="button" aria-label="Следующий месяц" class="w-8 h-8 rounded-lg theme-card border flex items-center justify-center text-main transition hover:opacity-80">
+                        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                      </button>
+                    </div>
+
+                    <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-medium text-muted mb-1.5">
+                      <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
+                    </div>
+
+                    <div id="cal-days-grid" class="grid grid-cols-7 gap-1 text-center">
+                      <!-- Rendered by JS -->
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Estimated Cost Preview (from 310 ₽ per guest) -->
+                <div class="theme-elevated rounded-xl border px-4 py-3.5 flex items-center justify-between gap-3">
+                  <div>
+                    <div class="text-sm sm:text-[15px] font-semibold text-main">Ориентировочная стоимость</div>
+                    <div class="text-xs text-muted mt-0.5">от 310 ₽ / чел. · точное меню согласуем в чате</div>
+                  </div>
+                  <div id="event-estimate-val" class="text-lg sm:text-xl font-bold text-price whitespace-nowrap">от 6 200 ₽</div>
+                </div>
+
+                <!-- Primary CTA -->
+                <div class="pt-1 space-y-3">
+                  <button id="event-wa-btn" type="button" class="btn-primary w-full inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-xl font-semibold text-sm sm:text-base transition shadow-md">
+                    <i data-lucide="message-circle" class="w-4 h-4"></i>
+                    Узнать стоимость в WhatsApp
+                  </button>
+                  <div class="text-center text-xs text-muted">
+                    Или уточните свободную дату по телефону:
+                    <a href="tel:+79174688718" class="text-main hover:text-price font-semibold transition ml-1">+7 (917) 468-87-18</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. REVIEWS SECTION -->
+    <section id="reviews" class="py-14 sm:py-20 border-b theme-divider">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+          <div>
+            <div class="w-10 h-1 rounded-full bg-teal-bar mb-4"></div>
+            <h2 class="text-3xl sm:text-4xl font-bold text-main">Живые отзывы из 2ГИС</h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <a href="https://2gis.ru/ufa/firm/70000001067680754" target="_blank" rel="noopener noreferrer" class="theme-card inline-flex items-center gap-2 px-4 py-2 rounded-xl border hover:opacity-90 text-xs sm:text-sm transition">
+              <span class="font-bold text-price">4.7 ★</span>
+              <span class="text-main font-medium">2ГИС</span>
+              <span class="text-muted">(211 оценок)</span>
+            </a>
+            <a href="https://yandex.ru/maps/org/stolovaya/95794512420/" target="_blank" rel="noopener noreferrer" class="theme-card inline-flex items-center gap-2 px-4 py-2 rounded-xl border hover:opacity-90 text-xs sm:text-sm transition">
+              <span class="font-bold text-price">4.8 ★</span>
+              <span class="text-main font-medium">Яндекс Карты</span>
+              <span class="text-muted">(144 оценки)</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <article class="theme-card p-6 rounded-2xl border flex flex-col justify-between gap-5">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <div class="text-price text-sm tracking-wider">★★★★★</div>
+                <span class="text-xs text-muted">8 августа 2026</span>
+              </div>
+              <p class="text-sm sm:text-base text-main leading-relaxed">
+                Чисто случайно наткнулся, все свежее, большой выбор, персонал отличный. Приятно удивило, за час до закрытия скидка 40%, буду заходить чаще.
+              </p>
+            </div>
+            <div class="flex items-center gap-3 pt-4 border-t theme-divider">
+              <div class="w-9 h-9 rounded-full font-bold text-sm flex items-center justify-center" style="background: var(--avatar-bg); color: var(--avatar-text);">И</div>
+              <div class="text-sm font-semibold text-main">Ильдар И</div>
+            </div>
+          </article>
+
+          <article class="theme-card p-6 rounded-2xl border flex flex-col justify-between gap-5">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <div class="text-price text-sm tracking-wider">★★★★★</div>
+                <span class="text-xs text-muted">10 января 2026</span>
+              </div>
+              <p class="text-sm sm:text-base text-main leading-relaxed">
+                Отличная столовая, цена и качество. Блюда все вкусные. Девушки молодцы, вежливые и отзывчивые.
+              </p>
+            </div>
+            <div class="flex items-center gap-3 pt-4 border-t theme-divider">
+              <div class="w-9 h-9 rounded-full font-bold text-sm flex items-center justify-center" style="background: var(--avatar-bg); color: var(--avatar-text);">Н</div>
+              <div class="text-sm font-semibold text-main">Наталья</div>
+            </div>
+          </article>
+
+          <article class="theme-card p-6 rounded-2xl border flex flex-col justify-between gap-5">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <div class="text-price text-sm tracking-wider">★★★★★</div>
+                <span class="text-xs text-muted">24 февраля 2026</span>
+              </div>
+              <p class="text-sm sm:text-base text-main leading-relaxed">
+                Вкусно, дешево, сытно. Рекомендую.
+              </p>
+            </div>
+            <div class="flex items-center gap-3 pt-4 border-t theme-divider">
+              <div class="w-9 h-9 rounded-full font-bold text-sm flex items-center justify-center" style="background: var(--avatar-bg); color: var(--avatar-text);">Р</div>
+              <div class="text-sm font-semibold text-main">Раис Абдрафиков</div>
+            </div>
+          </article>
+
+          <article class="theme-card p-6 rounded-2xl border flex flex-col justify-between gap-5">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <div class="text-price text-sm tracking-wider">★★★★★</div>
+                <span class="text-xs text-muted">14 февраля 2026</span>
+              </div>
+              <p class="text-sm sm:text-base text-main leading-relaxed">
+                Вкусно. На 1350 руб + суп лапша к фото. Вежливый персонал.
+              </p>
+            </div>
+            <div class="flex items-center gap-3 pt-4 border-t theme-divider">
+              <div class="w-9 h-9 rounded-full font-bold text-sm flex items-center justify-center" style="background: var(--avatar-bg); color: var(--avatar-text);">Н</div>
+              <div class="text-sm font-semibold text-main">Надир А</div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. LOCATION & AD-FREE INTERACTIVE MAP -->
+    <section id="location" class="py-14 sm:py-20">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="mb-8">
+          <div class="w-10 h-1 rounded-full bg-teal-bar mb-4"></div>
+          <h2 class="text-3xl sm:text-4xl font-bold text-main">Как нас найти</h2>
+          <p class="text-sm sm:text-base text-muted mt-2.5 max-w-2xl">
+            Мы находимся в цокольном этаже по адресу <strong class="text-main">ул. Космонавтов, 7</strong> (Черниковка), рядом с 3-м корпусом УГНТУ — ориентируйтесь на вывеску «Кафе Столовая».
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 space-y-5">
+            <!-- Entrance Photo framed higher & slightly left so the signboard and entrance are clearly visible -->
+            <div class="theme-card rounded-2xl overflow-hidden border aspect-[16/10]">
+              <img
+                src="https://i1.photo.2gis.com/images/branch/0/30258560110323299_89f5_656x340.jpg"
+                alt="Вход с улицы в Кафе Столовая на Космонавтов, 7"
+                class="w-full h-full object-cover object-[20%_15%]"
+              />
+            </div>
+
+            <div class="theme-card rounded-2xl border p-5 space-y-4">
+              <div class="flex items-start gap-3">
+                <i data-lucide="map-pin" class="w-5 h-5 text-teal-accent shrink-0 mt-0.5"></i>
+                <div>
+                  <div class="text-sm font-semibold text-main">г. Уфа, ул. Космонавтов, 7</div>
+                  <div class="text-xs text-muted mt-0.5">мкр. Черниковка, цокольный этаж · рядом с 3-м корпусом УГНТУ</div>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-3">
+                <i data-lucide="clock" class="w-5 h-5 text-teal-accent shrink-0 mt-0.5"></i>
+                <div>
+                  <div class="text-sm font-semibold text-main">Ежедневно с 09:00 до 22:00</div>
+                  <div class="text-xs text-muted mt-0.5">Без перерывов и выходных</div>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-3">
+                <i data-lucide="phone" class="w-5 h-5 text-teal-accent shrink-0 mt-0.5"></i>
+                <div class="space-y-1">
+                  <div>
+                    <a href="tel:+79174688718" class="text-sm font-bold text-main hover:text-price transition">+7 (917) 468-87-18</a>
+                    <span class="text-xs text-muted ml-1.5">(WhatsApp)</span>
+                  </div>
+                  <div>
+                    <a href="tel:+79174050323" class="text-sm font-medium text-muted hover:text-price transition">+7 (917) 405-03-23</a>
+                  </div>
+                </div>
+              </div>
+
+
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 flex flex-col gap-3.5">
+            <div class="relative w-full h-[360px] sm:h-[430px] rounded-2xl theme-card border overflow-hidden">
+              <div id="map" class="w-full h-full z-10"></div>
+              <!-- Custom modern translucent +/- zoom controls centered on the right -->
+              <div class="absolute right-3 top-1/2 -translate-y-1/2 z-[400] flex flex-col gap-1.5">
+                <button id="map-zoom-in" type="button" aria-label="Приблизить карту" class="map-zoom-btn w-10 h-10 rounded-xl shadow-md flex items-center justify-center transition">
+                  <i data-lucide="plus" class="w-4 h-4"></i>
+                </button>
+                <button id="map-zoom-out" type="button" aria-label="Отдалить карту" class="map-zoom-btn w-10 h-10 rounded-xl shadow-md flex items-center justify-center transition">
+                  <i data-lucide="minus" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+              <a
+                href="https://2gis.ru/ufa/directions/points/%7C56.062065%2C54.818988%3B70000001067680754"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="theme-card inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-semibold text-main transition hover:opacity-85"
+              >
+                <img src="assets/2gis-icon.png" alt="2ГИС" class="w-5 h-5 shrink-0 rounded-md object-cover" />
+                <span>2ГИС</span>
+              </a>
+
+              <a
+                href="https://yandex.ru/maps/?rtext=~54.818988,56.062065&rtt=auto"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="theme-card inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-semibold text-main transition hover:opacity-85"
+              >
+                <svg class="w-5 h-5 shrink-0 rounded-md" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                  <rect width="36" height="36" rx="9" fill="#F5F3EE"/>
+                  <path d="M0 24L36 12V20L0 32V24Z" fill="#FFE066"/>
+                  <path d="M10 0L22 36H15L3 0H10Z" fill="#E3E0D8"/>
+                  <path d="M18 6C13.58 6 10 9.48 10 13.78C10 19.3 18 28.5 18 28.5C18 28.5 26 19.3 26 13.78C26 9.48 22.42 6 18 6Z" fill="#FC3F1D"/>
+                  <circle cx="18" cy="13.8" r="3.4" fill="white"/>
+                </svg>
+                <span>Я.Карты</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Full Structured Footer -->
+  <footer class="theme-footer border-t pt-12 pb-10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-8 pb-10 border-b theme-divider">
+        <div class="md:col-span-5 space-y-4">
+          <div class="flex items-center gap-3.5">
+            <img
+              src="assets/logo.jpg"
+              alt="Эмблема Кафе Столовая"
+              class="w-12 h-12 rounded-full object-cover shrink-0"
+            />
+            <div class="flex flex-col leading-none">
+              <span class="text-[10px] font-bold tracking-[0.26em] text-[#D93838] uppercase pl-0.5 mb-0.5">КАФЕ</span>
+              <span class="brand-script text-2xl tracking-wide leading-none">Столовая</span>
+            </div>
+          </div>
+          <p class="text-sm text-footer leading-relaxed max-w-sm">
+            Домашняя кухня в Черниковке: ежедневные обеды, свежая выпечка и мероприятия до 50 мест.
+          </p>
+        </div>
+
+        <div class="md:col-span-3 space-y-3">
+          <div class="text-sm font-bold text-main">Разделы</div>
+          <ul class="space-y-2 text-sm text-footer font-medium">
+            <li><a href="#about" class="hover:text-main transition">О нас</a></li>
+            <li><a href="#menu" class="hover:text-main transition">Меню</a></li>
+            <li><a href="#events" class="hover:text-main transition">Мероприятия</a></li>
+            <li><a href="#reviews" class="hover:text-main transition">Отзывы</a></li>
+            <li><a href="#location" class="hover:text-main transition">Как найти</a></li>
+          </ul>
+        </div>
+
+        <div class="md:col-span-4 space-y-3">
+          <div class="text-sm font-bold text-main">Контакты и режим работы</div>
+          <ul class="space-y-2.5 text-sm text-footer font-medium">
+            <li class="flex items-start gap-2.5">
+              <i data-lucide="map-pin" class="w-4 h-4 text-teal-accent shrink-0 mt-0.5"></i>
+              <span>г. Уфа, ул. Космонавтов, 7, цокольный этаж</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <i data-lucide="clock" class="w-4 h-4 text-teal-accent shrink-0 mt-0.5"></i>
+              <span>Ежедневно, 09:00 – 22:00</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <i data-lucide="phone" class="w-4 h-4 text-teal-accent shrink-0 mt-0.5"></i>
+              <div class="flex flex-col">
+                <a href="tel:+79174688718" class="font-bold text-main hover:text-price transition">+7 (917) 468-87-18</a>
+                <a href="tel:+79174050323" class="hover:text-price transition mt-0.5">+7 (917) 405-03-23</a>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-medium text-footer">
+        <div>© Кафе Столовая · Уфа, ул. Космонавтов, 7</div>
+        <div>Ежедневно с 09:00 до 22:00</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Sticky Mobile Bottom CTA Bar -->
+  <div class="md:hidden theme-header fixed bottom-0 inset-x-0 z-40 backdrop-blur-md border-t p-3">
+    <div class="grid grid-cols-2 gap-2.5">
+      <a href="tel:+79174688718" class="theme-card inline-flex items-center justify-center gap-2 py-3 rounded-xl border text-main font-semibold text-sm">
+        <i data-lucide="phone" class="w-4 h-4 text-teal-accent"></i>
+        Позвонить
+      </a>
+      <a href="https://wa.me/79174688718" target="_blank" rel="noopener noreferrer" class="btn-primary inline-flex items-center justify-center gap-2 py-3 rounded-xl font-semibold text-sm">
+        <i data-lucide="message-circle" class="w-4 h-4"></i>
+        WhatsApp
+      </a>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="theme-card fixed bottom-24 md:bottom-6 right-4 sm:right-6 z-50 translate-y-4 opacity-0 pointer-events-none transition-all duration-200 border text-main px-4 py-3 rounded-xl flex items-center gap-2.5 text-sm">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-teal-accent shrink-0"></i>
+    <span id="toast-text">Готово</span>
+  </div>
+
+  <script>
+    (function () {
+      const WA_PHONE = '79174688718';
+
+      const CATEGORIES = [
+        { id: 'all', label: 'Все блюда' },
+        { id: 'combo', label: 'Комбо' },
+        { id: 'soups', label: 'Супы' },
+        { id: 'hot', label: 'Горячие блюда' },
+        { id: 'grill', label: 'Шашлык & Гриль' },
+        { id: 'hot_snacks', label: 'Горячие закуски' },
+        { id: 'salads', label: 'Салаты' },
+        { id: 'cold_snacks', label: 'Холодные закуски' },
+        { id: 'sides', label: 'Гарниры' },
+        { id: 'bakery', label: 'Выпечка' },
+        { id: 'burgers', label: 'Бургеры & Хот-доги' },
+        { id: 'desserts', label: 'Десерты' },
+        { id: 'drinks', label: 'Холодные напитки' },
+      ];
+
+      // 100% real menu from Yandex Eda (https://eda.yandex.ru/r/stolovaya_gzpvt) with original Yandex Eda photos
+      const MENU_ITEMS = [
+        // Комбо (4)
+        { id: 'combo-1', name: 'Комбо №1', category: 'combo', weight: '950 г', price: '475 ₽', desc: 'Борщ, салат Цезарь, курица по-тайски с пюре, напиток на выбор', image: 'https://eda.yandex/images/3435765/324ff38f06594c54b84c3f956b44e84e-300x300.jpeg' },
+        { id: 'combo-2', name: 'Комбо №2', category: 'combo', weight: '850 г', price: '310 ₽', desc: 'Борщ, салат Цезарь, напиток на выбор', image: 'https://eda.yandex/images/3504598/c6e757c5e6294cad94038595b86a9e5d-300x300.jpeg' },
+        { id: 'combo-3', name: 'Комбо №3', category: 'combo', weight: '950 г', price: '525 ₽', desc: 'Суп Лапша, салат Цезарь, плов, напиток на выбор', image: 'https://eda.yandex/images/3534679/46e896502321418b8c1110a7af289f2c-300x300.jpeg' },
+        { id: 'combo-4', name: 'Комбо №4', category: 'combo', weight: '850 г', price: '310 ₽', desc: 'Суп Лапша, салат Цезарь, напиток на выбор', image: 'https://eda.yandex/images/3595381/dff8befefe1241fda0845aff71949c35-300x300.jpeg' },
+
+        // Супы (5)
+        { id: 'borsch', name: 'Борщ с курицей', category: 'soups', weight: '250 г', price: '134 ₽', desc: '', image: 'https://eda.yandex/images/3506707/b9527dfb23bf4f8a8e8c016540d17e26-300x300.jpeg' },
+        { id: 'solyanka', name: 'Солянка мясная', category: 'soups', weight: '250 мл', price: '199 ₽', desc: '', image: 'https://eda.yandex/images/3521394/ce5dcfdd7978405e9cfe1fffd01d67f6-300x300.jpeg' },
+        { id: 'cauliflower-soup', name: 'Цветная капуста (крем-суп)', category: 'soups', weight: '300 г · 93 ккал', price: '199 ₽', desc: '', image: 'https://eda.yandex/images/1473782/3affbb1d35e043bfa80fdb5220f082b9-300x300.jpeg' },
+        { id: 'noodle-soup', name: 'Лапша куриная', category: 'soups', weight: '250 мл', price: '134 ₽', desc: '', image: 'https://eda.yandex/images/3667559/33f0210a66504a90a63f59a1dbea387d-300x300.jpeg' },
+        { id: 'lentil-soup', name: 'Чечевичный', category: 'soups', weight: '300 г', price: '199 ₽', desc: '', image: 'https://eda.yandex/images/3528150/0c7c7b629e5841afb79950e7ebc6bb3d-300x300.jpeg' },
+
+        // Горячие блюда (19)
+        { id: 'stuffed-pepper', name: 'Фаршированный перец', category: 'hot', weight: '180 г', price: '240 ₽', desc: '', image: 'https://eda.yandex/images/3439028/7958716c6f2d48959858b2e45dbe6212-300x300.jpeg' },
+        { id: 'plov', name: 'Плов', category: 'hot', weight: '250 г', price: '220 ₽', desc: '', image: 'https://eda.yandex/images/3816972/52a4658a10c948c6a5354acfef31c0ec-300x300.jpeg' },
+        { id: 'tefteli', name: 'Тефтели из говядины', category: 'hot', weight: '120 г', price: '163 ₽', desc: '', image: 'https://eda.yandex/images/3725642/f8ec373e108b43a7ad32200b10b98ae1-300x300.jpeg' },
+        { id: 'chop-mushrooms', name: 'Куриная отбивная с грибами', category: 'hot', weight: '210 г', price: '176 ₽', desc: '', image: 'https://eda.yandex/images/3595381/e91070544b2f4009826b27f32bf22a54-300x300.jpeg' },
+        { id: 'chop-pineapple', name: 'Куриная отбивная с ананасами', category: 'hot', weight: '210 г', price: '176 ₽', desc: '', image: 'https://eda.yandex/images/3781088/9d0d82b5ecb348389d86bc1d303aa1ce-300x300.jpeg' },
+        { id: 'chicken-roll', name: 'Куриный рулет, запечённый в духовке', category: 'hot', weight: '130 г', price: '160 ₽', desc: '', image: 'https://eda.yandex/images/2794391/40e738d818cd415d86758d19df6c108c-300x300.jpeg' },
+        { id: 'chicken-pot', name: 'Тушёная курица с овощами в горшочке', category: 'hot', weight: '250 г', price: '230 ₽', desc: '', image: 'https://eda.yandex/images/3337779/794756ba8a3a4c90ae54c507b10d1459-300x300.jpeg' },
+        { id: 'baked-thigh', name: 'Запечённое куриное бедро', category: 'hot', weight: '160 г', price: '185 ₽', desc: '', image: 'https://eda.yandex/images/2050703/b821f85738d347ed82e4ab45bd342aa2-300x300.jpeg' },
+        { id: 'chicken-cream', name: 'Курица в сливочно-грибном соусе', category: 'hot', weight: '200 г', price: '270 ₽', desc: '', image: 'https://eda.yandex/images/3377781/2fcaf5ff6da342f6be096eb4b111210b-300x300.jpeg' },
+        { id: 'fried-potato', name: 'Жареный картофель с шампиньонами', category: 'hot', weight: '220 г · 550 ккал', price: '199 ₽', desc: '', image: 'https://eda.yandex/images/12773219/cb0a94a955554b91bc1038c585fb7c8b-300x300.jpeg' },
+        { id: 'khanum', name: 'Ханум', category: 'hot', weight: '200 г', price: '175 ₽', desc: '', image: 'https://eda.yandex/images/3337779/cb7df3889d8e4b248d33a3f4fe20d883-300x300.jpeg' },
+        { id: 'manty', name: 'Узбекские манты', category: 'hot', weight: '150 г', price: '200 ₽', desc: '', image: 'https://eda.yandex/images/3420935/763f58cf3b714d74831e625686c5ff0d-300x300.jpeg' },
+        { id: 'zharkoe', name: 'Жаркое', category: 'hot', weight: '250 г', price: '203 ₽', desc: '', image: 'https://eda.yandex/images/3420935/6c4888bec2a34cdabd214db8a3722509-300x300.jpeg' },
+        { id: 'carbonara', name: 'Карбонара', category: 'hot', weight: '150 г', price: '205 ₽', desc: '', image: 'https://eda.yandex/images/3774488/393721fa1d3e44b3820f9b131ebc3f3d-300x300.jpeg' },
+        { id: 'chicken-casserole', name: 'Куриная запеканка', category: 'hot', weight: '200 г', price: '189 ₽', desc: '', image: 'https://eda.yandex/images/3456802/a492f84d63234527b664de272c70759e-300x300.jpeg' },
+        { id: 'rice-veg', name: 'Рис с овощами', category: 'hot', weight: '150 г', price: '120 ₽', desc: '', image: 'https://eda.yandex/images/3436037/5c04807e6ae746d99227a22cf242cf89-300x300.jpeg' },
+        { id: 'thai-chicken', name: 'Курица по-тайски', category: 'hot', weight: '200 г', price: '205 ₽', desc: '', image: 'https://eda.yandex/images/3682162/d38157a9e49543a6a5389c2d7b7ab466-300x300.jpeg' },
+        { id: 'chicken-cutlet', name: 'Котлета куриная в панировке', category: 'hot', weight: '120 г', price: '140 ₽', desc: '', image: 'https://eda.yandex/images/3401132/5bf311ad0d5742059e7c936e02dab8f7-300x300.jpeg' },
+        { id: 'cauliflower-batter', name: 'Цветная капуста в кляре', category: 'hot', weight: '150 г', price: '175 ₽', desc: '', image: 'https://eda.yandex/images/3709189/b28f83c9e5d646c2b6d6ba730d0f9130-300x300.jpeg' },
+
+        // Шашлык & Гриль (2)
+        { id: 'lula-kebab', name: 'Люля-кебаб', category: 'grill', weight: '100 г · 135 ккал', price: '175 ₽', desc: '', image: 'https://eda.yandex/images/12773219/6de99c1f1d6a4325babb3d78cfe19f2e-300x300.jpeg' },
+        { id: 'chicken-skewer', name: 'Куриная шпажка', category: 'grill', weight: '140 г', price: '190 ₽', desc: '', image: 'https://eda.yandex/images/3682162/17032e679ffd47b7a706173f21f50653-300x300.jpeg' },
+
+        // Горячие закуски (2)
+        { id: 'chicken-teriyaki', name: 'Курица Терияки', category: 'hot_snacks', weight: '200 г', price: '240 ₽', desc: '', image: 'https://eda.yandex/images/3735503/e1c63782965a4167b4054f4698db9dd7-300x300.jpeg' },
+        { id: 'veg-saute', name: 'Овощное соте', category: 'hot_snacks', weight: '150 г', price: '165 ₽', desc: '', image: 'https://eda.yandex/images/3512826/1f3ac7dc44f0466e9b3c093c923ba2ff-300x300.jpeg' },
+
+        // Салаты (5)
+        { id: 'salad-vitamin', name: 'Витаминный', category: 'salads', weight: '100 г', price: '110 ₽', desc: '', image: 'https://eda.yandex/images/3529621/ec1eb0b6de1849429c6be1ecc2987076-300x300.jpeg' },
+        { id: 'salad-caesar', name: 'Цезарь', category: 'salads', weight: '100 г', price: '110 ₽', desc: '', image: 'https://eda.yandex/images/3725642/7edb6ce8794e43c29a4662fdc3ae4258-300x300.jpeg' },
+        { id: 'salad-turkish', name: 'Турецкий', category: 'salads', weight: '100 г', price: '110 ₽', desc: '', image: 'https://eda.yandex/images/3483997/8735bcd5b13844eaa623b25ecadaae5c-300x300.jpeg' },
+        { id: 'salad-olivier', name: 'Оливье', category: 'salads', weight: '100 г', price: '110 ₽', desc: '', image: 'https://eda.yandex/images/1962206/19e299d505c24cae9925e8d0edefc69c-300x300.jpeg' },
+        { id: 'salad-greek', name: 'Греческий', category: 'salads', weight: '100 г', price: '110 ₽', desc: '', image: 'https://eda.yandex/images/3595381/4605c089595e4ba0932e37cab0fb7b1e-300x300.jpeg' },
+
+        // Холодные закуски (1)
+        { id: 'herring', name: 'Сельдь с отварным картофелем и опятами', category: 'cold_snacks', weight: '100 г', price: '135 ₽', desc: '', image: 'https://eda.yandex/images/3513074/3d1c9da7a9c64fa68b35c8a1e63696d7-300x300.jpeg' },
+
+        // Гарниры (3)
+        { id: 'buckwheat', name: 'Гречка', category: 'sides', weight: '150 г', price: '70 ₽', desc: '', image: 'https://eda.yandex/images/3808326/2e755b1ee6304c3baaf67fc1e427be6d-300x300.jpeg' },
+        { id: 'mashed-potato', name: 'Пюре', category: 'sides', weight: '150 г', price: '70 ₽', desc: '', image: 'https://eda.yandex/images/2394388/44ad6e18672e4f2797b4669e264b3301-300x300.jpeg' },
+        { id: 'pasta', name: 'Макароны', category: 'sides', weight: '150 г', price: '70 ₽', desc: '', image: 'https://eda.yandex/images/3483997/aa492f53125d4082a7b58794378390cf-300x300.jpeg' },
+
+        // Выпечка (4)
+        { id: 'sausage-roll', name: 'Сосиска в тесте', category: 'bakery', weight: '130 г', price: '80 ₽', desc: '', image: 'https://eda.yandex/images/3436037/afabd419ee90463687b677a93f9e3301-300x300.jpeg' },
+        { id: 'samsa-chicken', name: 'Самса из курицы', category: 'bakery', weight: '140 г', price: '80 ₽', desc: '', image: 'https://eda.yandex/images/3378693/a9666dd3e306400d9fdc48c289e11efc-300x300.jpeg' },
+        { id: 'samsa-beef', name: 'Самса из говядины', category: 'bakery', weight: '140 г', price: '95 ₽', desc: '', image: 'https://eda.yandex/images/3208959/09c3005530114535b9d91033deb3cdaf-300x300.jpeg' },
+        { id: 'vatrushka', name: 'Ватрушка с яблочным повидлом', category: 'bakery', weight: '100 г', price: '75 ₽', desc: '', image: 'https://eda.yandex/images/3435765/aeb242f2be8d440283de963812609bcd-300x300.jpeg' },
+
+        // Бургеры & Хот-доги (4)
+        { id: 'burger-bacon', name: 'Бургер с беконом', category: 'burgers', weight: '250 г · 788 ккал', price: '199 ₽', desc: '', image: 'https://eda.yandex/images/1381342/55ce612945e6416c85a57132922ca74a-300x300.jpeg' },
+        { id: 'burger-chicken', name: 'Бургер Чикен Филет', category: 'burgers', weight: '250 г · 625 ккал', price: '199 ₽', desc: '', image: 'https://eda.yandex/images/3805444/38e2384c1d064d74bf1fd9fa975e6ecf-300x300.jpeg' },
+        { id: 'cheeseburger', name: 'Классический Чизбургер', category: 'burgers', weight: '250 г · 763 ккал', price: '189 ₽', desc: '', image: 'https://eda.yandex/images/13058477/778d778486c845a0a0749993eb834032-300x300.jpeg' },
+        { id: 'hotdog-classic', name: 'Хот-дог Классика', category: 'burgers', weight: '140 г · 346 ккал', price: '175 ₽', desc: '', image: 'https://eda.yandex/images/1381342/e3a6710d2a8c4a9cb54ff31e27804eba-300x300.jpeg' },
+
+        // Десерты (2)
+        { id: 'fruit-assorti', name: 'Фруктовое ассорти', category: 'desserts', weight: '350 г', price: '135 ₽', desc: '', image: 'https://eda.yandex/images/3502490/f6dbccdf73b14b668481d54f52290635-300x300.jpeg' },
+        { id: 'fruit-mix', name: 'Фруктовое ассорти Mix', category: 'desserts', weight: '350 г', price: '135 ₽', desc: '', image: 'https://eda.yandex/images/3490335/c17f0e06320b4f4ca354e0c1a51c1302-300x300.jpeg' },
+
+        // Холодные напитки (9)
+        { id: 'mors', name: 'Морс домашний из чёрной смородины', category: 'drinks', weight: '500 мл', price: '120 ₽', desc: 'Смородина, сахар, вода', image: 'https://eda.yandex/images/3504598/34ef1b4a06c4492c981f0f7b32f43f95-300x300.jpeg' },
+        { id: 'compote', name: 'Компот из сухофруктов', category: 'drinks', weight: '500 мл', price: '120 ₽', desc: 'Сухофрукты, сахар, вода', image: 'https://eda.yandex/images/3559865/366406fc9ed749b3ac9027d815f70eba-300x300.jpeg' },
+        { id: 'mojito-strawberry', name: 'Мохито клубничный (б/а)', category: 'drinks', weight: '400 мл', price: '190 ₽', desc: 'Фирменный лимонад', image: 'https://eda.yandex/images/3521394/7a902bbb95df4b9898fcbbecbb0585fa-300x300.jpeg' },
+        { id: 'mojito-classic', name: 'Мохито классический (б/а)', category: 'drinks', weight: '400 мл', price: '190 ₽', desc: 'Фирменный лимонад', image: 'https://eda.yandex/images/3585205/27c310e7339848d0ab0447198ad6e515-300x300.jpeg' },
+        { id: 'mojito-blue', name: 'Мохито Blue Curacao (б/а)', category: 'drinks', weight: '400 мл', price: '190 ₽', desc: 'Фирменный лимонад', image: 'https://eda.yandex/images/3807631/eedb3f06406d4886b65742029130a138-300x300.jpeg' },
+        { id: 'coca-cola', name: 'Coca-Cola', category: 'drinks', weight: '330 мл', price: '120 ₽', desc: '', image: 'https://eda.yandex/images/3528150/3918804cadaf4069a04b11cec2aa9ed4-300x300.jpeg' },
+        { id: 'fanta', name: 'Fanta', category: 'drinks', weight: '250 мл', price: '148 ₽', desc: '', image: 'https://eda.yandex/images/3805363/ddf3b1133e32454da519eb8b0fc79b05-300x300.jpeg' },
+        { id: 'sprite', name: 'Sprite', category: 'drinks', weight: '300 мл', price: '148 ₽', desc: '', image: 'https://eda.yandex/images/3208959/abb3434b399b4fc6a8b1eef261d19e54-300x300.jpeg' },
+        { id: 'pepsi', name: 'Pepsi', category: 'drinks', weight: '250 мл', price: '148 ₽', desc: '', image: 'https://eda.yandex/images/3596693/ce3c7e8c59c244bfa9018c110a54ffce-300x300.jpeg' },
+      ];
+
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      const state = {
+        theme: 'dark',
+        activeCategory: 'all',
+        searchQuery: '',
+        visibleCount: 12,
+        eventType: 'Юбилей',
+        eventGuests: 20,
+        calYear: today.getFullYear(),
+        calMonth: today.getMonth(),
+        selectedDate: null,
+      };
+
+      const MONTHS_RU = [
+        'январь', 'февраль', 'март', 'апрель', 'май', 'июнь',
+        'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь',
+      ];
+      const MONTHS_GEN_RU = [
+        'января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
+        'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря',
+      ];
+
+      function pluralPeople(n) {
+        const mod10 = n % 10;
+        const mod100 = n % 100;
+        if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) {
+          return `${n} человека`;
+        }
+        return `${n} человек`;
+      }
+
+      function formatDateRu(d) {
+        if (!d) return 'Не выбрана';
+        return `${d.getDate()} ${MONTHS_GEN_RU[d.getMonth()]} ${d.getFullYear()}`;
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        const txt = document.getElementById('toast-text');
+        if (!el || !txt) return;
+        txt.textContent = msg;
+        el.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+        el.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
+          el.classList.remove('opacity-100', 'translate-y-0');
+        }, 2500);
+      }
+
+      function setTheme(theme) {
+        state.theme = theme;
+        document.documentElement.setAttribute('data-theme', theme);
+        const darkBtn = document.getElementById('theme-dark-btn');
+        const lightBtn = document.getElementById('theme-light-btn');
+        if (darkBtn && lightBtn) {
+          if (theme === 'dark') {
+            darkBtn.classList.add('btn-active');
+            darkBtn.classList.remove('text-muted');
+            lightBtn.classList.remove('btn-active');
+            lightBtn.classList.add('text-muted');
+          } else {
+            lightBtn.classList.add('btn-active');
+            lightBtn.classList.remove('text-muted');
+            darkBtn.classList.remove('btn-active');
+            darkBtn.classList.add('text-muted');
+          }
+        }
+        try {
+          localStorage.setItem('stolovaya_theme', theme);
+        } catch (e) {}
+      }
+
+      function renderCategories() {
+        const container = document.getElementById('category-tabs');
+        if (!container) return;
+        container.innerHTML = CATEGORIES.map((cat) => {
+          const active = state.activeCategory === cat.id;
+          return `
+            <button
+              type="button"
+              data-cat="${cat.id}"
+              class="shrink-0 px-4 py-2 rounded-xl text-sm border transition ${
+                active ? 'btn-active font-semibold shadow-sm' : 'btn-inactive font-medium'
+              }"
+            >
+              ${cat.label}
+            </button>
+          `;
+        }).join('');
+      }
+
+      function renderMenu() {
+        const grid = document.getElementById('menu-grid');
+        const empty = document.getElementById('menu-empty');
+        const moreWrap = document.getElementById('show-more-wrap');
+        const moreBtn = document.getElementById('show-more-btn');
+        if (!grid || !empty || !moreWrap || !moreBtn) return;
+
+        const q = state.searchQuery.trim().toLowerCase();
+        const filtered = MENU_ITEMS.filter((item) => {
+          const matchCat = state.activeCategory === 'all' || item.category === state.activeCategory;
+          const matchSearch =
+            !q ||
+            item.name.toLowerCase().includes(q) ||
+            (item.desc && item.desc.toLowerCase().includes(q));
+          return matchCat && matchSearch;
+        });
+
+        if (filtered.length === 0) {
+          grid.innerHTML = '';
+          empty.classList.remove('hidden');
+          moreWrap.classList.add('hidden');
+          if (window.lucide) lucide.createIcons();
+          return;
+        }
+
+        empty.classList.add('hidden');
+
+        const limit = state.activeCategory === 'all' && !q ? state.visibleCount : filtered.length;
+        const visibleItems = filtered.slice(0, limit);
+        const remaining = filtered.length - visibleItems.length;
+
+        if (remaining > 0) {
+          moreWrap.classList.remove('hidden');
+          moreBtn.textContent = `Показать ещё (${remaining})`;
+        } else {
+          moreWrap.classList.add('hidden');
+        }
+
+        grid.innerHTML = visibleItems.map((item) => {
+          const isCombo = item.category === 'combo';
+          return `
+          <article class="theme-card card-hover rounded-2xl border overflow-hidden flex flex-col">
+            <div class="h-44 w-full theme-elevated overflow-hidden shrink-0">
+              <img
+                src="${item.image}"
+                alt="${item.name}"
+                loading="lazy"
+                class="w-full h-full object-cover transition duration-500 hover:scale-105"
+              />
+            </div>
+            <div class="px-4 py-3.5 flex-1 flex flex-col justify-between">
+              <div>
+                <div class="flex items-start justify-between gap-2.5">
+                  <h3 class="font-semibold text-[15px] text-main leading-snug">${item.name}</h3>
+                  <span class="shrink-0 font-bold text-[15px] text-price whitespace-nowrap">${item.price}</span>
+                </div>
+                <div class="text-xs text-muted mt-1">${item.weight}</div>
+                ${item.desc ? `<p class="text-xs sm:text-sm text-muted mt-2 leading-relaxed ${isCombo ? 'min-h-[2.6rem]' : ''}">${item.desc}</p>` : ''}
+              </div>
+            </div>
+          </article>
+          `;
+        }).join('');
+      }
+
+      function formatRub(num) {
+        return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+      }
+
+      function formatDateInput(d) {
+        if (!d) return '';
+        const dd = String(d.getDate()).padStart(2, '0');
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const yyyy = d.getFullYear();
+        return `${dd}.${mm}.${yyyy}`;
+      }
+
+      function updateEstimate() {
+        const valEl = document.getElementById('event-guests-val');
+        const estEl = document.getElementById('event-estimate-val');
+        if (valEl) valEl.textContent = pluralPeople(state.eventGuests);
+        if (estEl) estEl.textContent = `от ${formatRub(state.eventGuests * 310)} ₽`;
+      }
+
+      function renderCalendar() {
+        const monthLabel = document.getElementById('cal-month-label');
+        const grid = document.getElementById('cal-days-grid');
+        if (!monthLabel || !grid) return;
+
+        monthLabel.textContent = `${MONTHS_RU[state.calMonth]} ${state.calYear}`;
+
+        const firstDay = new Date(state.calYear, state.calMonth, 1);
+        const startWeekday = (firstDay.getDay() + 6) % 7;
+        const daysInMonth = new Date(state.calYear, state.calMonth + 1, 0).getDate();
+
+        const cells = [];
+        for (let i = 0; i < startWeekday; i++) {
+          cells.push('<div></div>');
+        }
+
+        for (let day = 1; day <= daysInMonth; day++) {
+          const cellDate = new Date(state.calYear, state.calMonth, day);
+          cellDate.setHours(0, 0, 0, 0);
+          const isPast = cellDate < today;
+          const isToday = cellDate.getTime() === today.getTime();
+          const isSelected = state.selectedDate && cellDate.getTime() === state.selectedDate.getTime();
+
+          let styleAttr = '';
+          let cls = 'h-9 w-full rounded-lg text-xs sm:text-sm font-medium transition flex items-center justify-center ';
+          if (isPast) {
+            cls += 'cursor-not-allowed';
+            styleAttr = 'style="color: var(--text-faint);"';
+          } else if (isSelected) {
+            cls += 'btn-active font-bold shadow-sm';
+          } else if (isToday) {
+            cls += 'theme-card border font-semibold cursor-pointer';
+            styleAttr = 'style="border-color: var(--accent-price); color: var(--accent-price);"';
+          } else {
+            cls += 'text-main cursor-pointer hover:opacity-75';
+          }
+
+          cells.push(
+            `<button type="button" data-cal-day="${day}" ${isPast ? 'disabled' : ''} class="${cls}" ${styleAttr}>${day}</button>`
+          );
+        }
+
+        grid.innerHTML = cells.join('');
+      }
+
+      function initMap() {
+        if (!window.L) return;
+        try {
+          const coords = [54.818988, 56.062065];
+          const map = L.map('map', {
+            scrollWheelZoom: true,
+            attributionControl: false,
+            zoomControl: false,
+          }).setView(coords, 16);
+
+          document.getElementById('map-zoom-in')?.addEventListener('click', () => map.zoomIn());
+          document.getElementById('map-zoom-out')?.addEventListener('click', () => map.zoomOut());
+
+          L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+            maxZoom: 19,
+          }).addTo(map);
+
+          const pinIcon = L.divIcon({
+            className: 'custom-map-pin',
+            html: `<div style="width:34px;height:34px;border-radius:50% 50% 50% 0;background:#FC3F1D;transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center;"><div style="width:10px;height:10px;border-radius:50%;background:#fff;"></div></div>`,
+            iconSize: [34, 34],
+            iconAnchor: [17, 34],
+            popupAnchor: [0, -34],
+          });
+
+          L.marker(coords, { icon: pinIcon })
+            .addTo(map)
+            .bindPopup(
+              '<div style="min-width:215px;line-height:1.45;font-size:13px;">' +
+                '<div style="font-weight:700;font-size:14px;margin-bottom:3px;">Кафе Столовая</div>' +
+                '<div>ул. Космонавтов, 7 (цокольный этаж)</div>' +
+                '<div style="opacity:0.8;font-size:12px;margin-top:2px;">Рядом с 3-м корпусом УГНТУ</div>' +
+              '</div>',
+              { minWidth: 235, maxWidth: 270 }
+            )
+            .openPopup();
+        } catch (err) {}
+      }
+
+      // Event Listeners
+      document.getElementById('theme-dark-btn')?.addEventListener('click', () => setTheme('dark'));
+      document.getElementById('theme-light-btn')?.addEventListener('click', () => setTheme('light'));
+
+      document.getElementById('mobile-menu-btn')?.addEventListener('click', () => {
+        document.getElementById('mobile-nav')?.classList.toggle('hidden');
+      });
+
+      document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+        link.addEventListener('click', () => {
+          document.getElementById('mobile-nav')?.classList.add('hidden');
+        });
+      });
+
+      document.getElementById('category-tabs')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-cat]');
+        if (!btn) return;
+        state.activeCategory = btn.getAttribute('data-cat');
+        state.visibleCount = 12;
+        renderCategories();
+        renderMenu();
+      });
+
+      document.getElementById('show-more-btn')?.addEventListener('click', () => {
+        state.visibleCount += 18;
+        renderMenu();
+      });
+
+      document.getElementById('menu-search')?.addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        renderMenu();
+      });
+
+      document.getElementById('reset-filter-btn')?.addEventListener('click', () => {
+        state.activeCategory = 'all';
+        state.searchQuery = '';
+        state.visibleCount = 12;
+        const input = document.getElementById('menu-search');
+        if (input) input.value = '';
+        renderCategories();
+        renderMenu();
+      });
+
+      document.getElementById('event-type-group')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('.event-type-btn');
+        if (!btn) return;
+        state.eventType = btn.getAttribute('data-event-type');
+        document.querySelectorAll('.event-type-btn').forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('btn-active', active);
+          b.classList.toggle('font-semibold', active);
+          b.classList.toggle('btn-elevated-inactive', !active);
+          b.classList.toggle('font-medium', !active);
+        });
+      });
+
+      document.getElementById('event-guests')?.addEventListener('input', (e) => {
+        state.eventGuests = Number(e.target.value);
+        updateEstimate();
+      });
+
+      const calDropdown = document.getElementById('cal-dropdown');
+      const dateInput = document.getElementById('event-date-input');
+
+      document.getElementById('cal-toggle-btn')?.addEventListener('click', () => {
+        calDropdown?.classList.toggle('hidden');
+        if (!calDropdown?.classList.contains('hidden')) {
+          renderCalendar();
+        }
+      });
+
+      dateInput?.addEventListener('input', (e) => {
+        const digits = e.target.value.replace(/\D/g, '').slice(0, 8);
+        let formatted = digits;
+        if (digits.length > 4) {
+          formatted = `${digits.slice(0, 2)}.${digits.slice(2, 4)}.${digits.slice(4)}`;
+        } else if (digits.length > 2) {
+          formatted = `${digits.slice(0, 2)}.${digits.slice(2)}`;
+        }
+        e.target.value = formatted;
+
+        if (digits.length === 8) {
+          const dd = Number(digits.slice(0, 2));
+          const mm = Number(digits.slice(2, 4));
+          const yyyy = Number(digits.slice(4, 8));
+          if (dd >= 1 && dd <= 31 && mm >= 1 && mm <= 12 && yyyy >= today.getFullYear()) {
+            const parsed = new Date(yyyy, mm - 1, dd);
+            parsed.setHours(0, 0, 0, 0);
+            if (parsed.getDate() === dd && parsed.getMonth() === mm - 1) {
+              state.selectedDate = parsed;
+              state.calYear = yyyy;
+              state.calMonth = mm - 1;
+              renderCalendar();
+            }
+          }
+        }
+      });
+
+      document.getElementById('cal-prev-btn')?.addEventListener('click', () => {
+        if (state.calYear === today.getFullYear() && state.calMonth <= today.getMonth()) return;
+        state.calMonth -= 1;
+        if (state.calMonth < 0) {
+          state.calMonth = 11;
+          state.calYear -= 1;
+        }
+        renderCalendar();
+      });
+
+      document.getElementById('cal-next-btn')?.addEventListener('click', () => {
+        state.calMonth += 1;
+        if (state.calMonth > 11) {
+          state.calMonth = 0;
+          state.calYear += 1;
+        }
+        renderCalendar();
+      });
+
+      document.getElementById('cal-days-grid')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-cal-day]');
+        if (!btn || btn.disabled) return;
+        const day = Number(btn.getAttribute('data-cal-day'));
+        state.selectedDate = new Date(state.calYear, state.calMonth, day);
+        state.selectedDate.setHours(0, 0, 0, 0);
+        if (dateInput) dateInput.value = formatDateInput(state.selectedDate);
+        renderCalendar();
+        calDropdown?.classList.add('hidden');
+      });
+
+      document.getElementById('event-wa-btn')?.addEventListener('click', () => {
+        const typedVal = dateInput?.value.trim();
+        const dateText = state.selectedDate
+          ? formatDateRu(state.selectedDate)
+          : (typedVal || 'уточняется');
+        const estSum = formatRub(state.eventGuests * 310);
+        const message = [
+          'Здравствуйте! Хочу рассчитать мероприятие в «Кафе Столовая» (ул. Космонавтов, 7):',
+          `• Формат: ${state.eventType}`,
+          `• Количество гостей: ${pluralPeople(state.eventGuests)}`,
+          `• Дата: ${dateText}`,
+          `• Ориентир на сайте: от ${estSum} ₽ (от 310 ₽/чел.)`,
+          'Подскажите, пожалуйста, свободна ли дата и точные условия по меню.',
+        ].join('\n');
+        const url = `https://wa.me/${WA_PHONE}?text=${encodeURIComponent(message)}`;
+        window.open(url, '_blank', 'noopener,noreferrer');
+        showToast('Открываем WhatsApp с готовой заявкой');
+      });
+
+      // Restore saved theme if present
+      try {
+        const saved = localStorage.getItem('stolovaya_theme');
+        if (saved === 'light' || saved === 'dark') setTheme(saved);
+      } catch (e) {}
+
+      renderCategories();
+      renderMenu();
+      renderCalendar();
+      updateEstimate();
+      if (window.lucide) lucide.createIcons();
+      initMap();
+    })();
+  </script>
+</body>
+</html>
